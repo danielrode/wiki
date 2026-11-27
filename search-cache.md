@@ -268,3 +268,51 @@ Use `next` keyword.
 
 	git clone --depth=1 URL
 
+# Update hardware firmware on hosts running Linux
+
+    sudo fwupdmgr update
+
+# Share port from HostA to HostB, where both ports are behind NAT
+
+## Option 1: use dumbpipe
+
+NOTE: This method does not work inside container run via krun.
+
+On HostA:
+
+    curl -sL https://www.dumbpipe.dev/install.sh | sh  # Or download from github releases and `tar xf FILE` to unpack
+    ./dumbpipe listen-tcp --host localhost:12345 &
+    python3 -m http.server 12345
+
+The dumbpipe command run on HostA will output a 'ticket', which will be used by HostB to connect.
+
+On HostB:
+
+    curl -sL https://www.dumbpipe.dev/install.sh | sh
+    ./dumbpipe connect-tcp --addr 127.0.0.1:54321 TICKET &
+    curl localhost:54321
+
+## Option 2: use gsocket
+
+On any host:
+
+    tr -dc 'A-Za-z0-9_' < /dev/urandom | head -c 64; echo  # Generate SECRET
+
+On HostA:
+
+    axel -o gs-netcat https://github.com/hackerschoice/gsocket/releases/download/v1.4.43/gs-netcat_linux-x86_64 && chmod +x ./gs-netcat
+    ./gs-netcat -l -d 127.0.0.1 -p 12345 -s SECRET &  # Serve local port 12345
+    python3 -m http.server -b 127.0.0.1 12345
+
+On HostB:
+
+    ./gs-netcat -p 54321 -s SECRET &  # Listen to remote (HostA) port on local port 54321
+    curl localhost:54321
+
+# Show Bash history without line numbers
+
+    history -w /dev/stdout
+
+# Black hole register vim
+
+    "_

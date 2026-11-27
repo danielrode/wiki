@@ -116,8 +116,8 @@ NORMAL MODE
     gQ              Restore multi-cursors
     /abc↵zqn        Select all "abc"s with multi-cursors
        ^TODO does current cursor mess this up?
-    gg=G            Reindent everything
     *zqn            Cursor selecting each instance of word under cursor
+    gg=G            Reindent everything
 
 
 NORMAL+INSERT MODE
